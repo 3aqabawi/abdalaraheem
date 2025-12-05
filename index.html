@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>احم شطوط العقبة – 3 مراحل</title>
+
+<style>
+body{
+    margin:0;
+    font-family:"Cairo",sans-serif;
+    background:#0a1a33;
+    color:white;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+}
+
+h1{
+    margin-top:12px;
+    font-size:26px;
+    text-shadow:0 0 10px #22d4ff;
+}
+
+/* رابط الانستغرام */
+#insta{
+    margin-top:3px;
+    font-size:16px;
+    color:#ffdb6e;
+    text-decoration:none;
+    font-weight:bold;
+}
+#insta:hover{
+    color:#ffe9a0;
+}
+
+#gameContainer{
+    width:100%;
+    max-width:420px;
+    height:600px;
+    position:relative;
+    margin-top:10px;
+    border-radius:14px;
+    overflow:hidden;
+    border:3px solid #ffffffaa;
+    box-shadow:0 0 20px rgba(0,0,0,0.5);
+}
+
+/* خلفيات المراحل */
+.bg1{ background:linear-gradient(#8fe8ff, #6ad9ff, #ffeab6); }
+.bg2{ background:linear-gradient(#4dc9ff, #2ba8ff, #ffd27a); }
+.bg3{ background:linear-gradient(#1c75ff, #1458c4, #ffae4f); }
+
+/* أمواج */
+#waves{
+    position:absolute;
+    top:0;
+    left:0;
+    width:200%;
+    height:40%;
+    background:rgba(255,255,255,0.25);
+    animation:wavesMove 6s linear infinite;
+}
+@keyframes wavesMove{
+    from{transform:translateX(0);}
+    to{transform:translateX(-50%);}
+}
+
+/* اللاعب */
+#player{
+    position:absolute;
+    bottom:20px;
+    width:60px;
+    height:60px;
+}
+#player svg{
+    width:100%;
+    height:100%;
+}
+
+/* النفايات */
+.trash{
+    position:absolute;
+    width:32px;
+    height:32px;
+    animation:drop .7s ease-out;
+}
+.trash svg{
+    width:100%;
+    height:100%;
+}
+
+@keyframes drop{
+    0%{transform:scale(0.2);opacity:0;}
+    100%{transform:scale(1);opacity:1;}
+}
+
+/* شاشة البداية/النهاية */
+#overlay{
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.65);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:20px;
+    font-size:17px;
+}
+
+button{
+    padding:10px 22px;
+    background:#ffcf3c;
+    border:none;
+    border-radius:10px;
+    font-size:17px;
+    font-weight:bold;
+    margin-top:10px;
+    cursor:pointer;
+}
+button:hover{ filter:brightness(1.1); }
+
+#hud{
+    margin-top:10px;
+    display:flex;
+    gap:20px;
+    font-size:18px;
+}
+
+#goal{
+    margin-top:5px;
+    font-size:18px;
+    font-weight:bold;
+    text-shadow:0 0 5px #fff;
+}
+
+/* أزرار الموبايل */
+#controls{
+    margin-top:10px;
+    display:none;
+    gap:40px;
+}
+@media(max-width:600px){
+    #controls{ display:flex; }
+}
+.ctrlBtn{
+    width:70px;
+    height:70px;
+    border-radius:50%;
+    background:#ffffff22;
+    border:2px solid #ffffff66;
+    font-size:28px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+</style>
+</head>
+
+<body>
+
+<h1>احم شطوط العقبة 🌊</h1>
+
+<!-- رابط الانستغرام تحت اسم اللعبة -->
+<a id="insta" href="https://www.instagram.com/_7am.k/" target="_blank">
+Instagram: @_7am.k
+</a>
+
+<div id="gameContainer" class="bg1">
+
+    <div id="waves"></div>
+
+    <!-- اللاعب -->
+    <div id="player">
+        <svg xmlns="http://www.w3.org/2000/svg" width="60" height="60">
+            <circle cx="30" cy="20" r="12" fill="#ffe6b3" stroke="#333" stroke-width="2"/>
+            <rect x="18" y="30" width="24" height="25" rx="6" fill="#2ecc71" stroke="#145a32" stroke-width="2"/>
+            <rect x="12" y="30" width="8" height="20" rx="4" fill="#27ae60"/>
+            <rect x="40" y="30" width="8" height="20" rx="4" fill="#27ae60"/>
+            <rect x="22" y="55" width="6" height="12" fill="#333"/>
+            <rect x="32" y="55" width="6" height="12" fill="#333"/>
+        </svg>
+    </div>
+
+    <div id="overlay">
+        <h2>يلا نبدأ! 🏖️</h2>
+        <p>3 مراحل: الغندور – الجنوبي – مرسى الصيادين</p>
+        <button id="startBtn">بلّش المرحلة الأولى</button>
+    </div>
+</div>
+
+<div id="hud">
+    <span>النقاط: <b id="score">0</b></span>
+    <span>الهارب: <b id="missed">0</b>/6</span>
+    <span>المرحلة: <b id="levelTxt">1</b>/3</span>
+</div>
+
+<div id="goal">الهدف: 12 نقطة</div>
+
+<div id="controls">
+    <div class="ctrlBtn" id="leftBtn">⟵</div>
+    <div class="ctrlBtn" id="rightBtn">⟶</div>
+</div>
+
+<script>
+let game=document.getElementById("gameContainer");
+let player=document.getElementById("player");
+let overlay=document.getElementById("overlay");
+let goal=document.getElementById("goal");
+
+let scoreEl=document.getElementById("score");
+let missedEl=document.getElementById("missed");
+let levelTxt=document.getElementById("levelTxt");
+
+let leftBtn=document.getElementById("leftBtn");
+let rightBtn=document.getElementById("rightBtn");
+
+let keys={};
+let trashList=[];
+
+let score=0;
+let missed=0;
+let playerX=150;
+let running=false;
+let currentLevel=1;
+
+/* المراحل بعد التسهيل */
+const levels={
+    1:{name:"شط الغندور",speed:1.2,spawn:1200,target:12,bg:"bg1"},
+    2:{name:"الشط الجنوبي",speed:1.7,spawn:1100,target:15,bg:"bg2"},
+    3:{name:"مرسى الصيادين",speed:2.0,spawn:900,target:18,bg:"bg3"}
+};
+
+function resetPlayer(){
+    playerX=(game.clientWidth-60)/2;
+    player.style.left=playerX+"px";
+}
+
+/* أشكال القمامة */
+function generateTrashShape(){
+    let shapes=[
+        // زجاجة
+        `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'>
+            <rect x='15' y='5' width='10' height='25' rx='4' fill='#55c1ff'/>
+            <rect x='17' y='2' width='6' height='4' rx='2' fill='#a8e4ff'/>
+            <rect x='16' y='10' width='8' height='12' fill='#3195d6' opacity='0.4'/>
+        </svg>`,
+
+        // كيس نايلون
+        `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'>
+            <path d='M10 10 Q5 20 10 30 Q20 35 30 30 Q35 20 30 10 Z'
+                  fill='#dcdcdc' stroke='#888' stroke-width='2'/>
+            <path d='M12 15 Q20 25 28 15'
+                  stroke='#b5b5b5' stroke-width='2' fill='none'/>
+        </svg>`
+    ];
+
+    return shapes[Math.floor(Math.random()*shapes.length)];
+}
+
+function spawnTrash(){
+    if(!running) return;
+
+    let t=document.createElement("div");
+    t.className="trash";
+    t.innerHTML=generateTrashShape();
+
+    t.style.left=Math.random()*(game.clientWidth-40)+"px";
+    t.style.top="-40px";
+
+    game.appendChild(t);
+
+    trashList.push({
+        el:t,
+        y:-30,
+        speed:levels[currentLevel].speed+Math.random()*1.1
+    });
+}
+
+function update(){
+    if(!running) return;
+
+    if(keys["ArrowLeft"]||keys["a"]) playerX-=6;
+    if(keys["ArrowRight"]||keys["d"]) playerX+=6;
+
+    playerX=Math.max(0,Math.min(playerX,game.clientWidth-player.offsetWidth));
+    player.style.left=playerX+"px";
+
+    let pRect=player.getBoundingClientRect();
+
+    for(let i=trashList.length-1;i>=0;i--){
+        let t=trashList[i];
+        t.y+=t.speed;
+        t.el.style.top=t.y+"px";
+
+        let r=t.el.getBoundingClientRect();
+
+        let overlap=!(
+            r.right<pRect.left||
+            r.left>pRect.right||
+            r.bottom<pRect.top||
+            r.top>pRect.bottom
+        );
+
+        if(overlap){
+            score++;
+            scoreEl.textContent=score;
+
+            t.el.remove();
+            trashList.splice(i,1);
+
+            if(score>=levels[currentLevel].target){
+                endLevel(true);
+                return;
+            }
+            continue;
+        }
+
+        if(t.y>game.clientHeight){
+            missed++;
+            missedEl.textContent=missed;
+
+            t.el.remove();
+            trashList.splice(i,1);
+
+            if(missed>=6){
+                endLevel(false);
+                return;
+            }
+        }
+    }
+
+    requestAnimationFrame(update);
+}
+
+function endLevel(win){
+    running=false;
+
+    trashList.forEach(t=>t.el.remove());
+    trashList=[];
+
+    overlay.style.display="flex";
+
+    if(win){
+        overlay.innerHTML=`
+            <h2>أحسنت! خلّصت: ${levels[currentLevel].name} 🎉</h2>
+            <p><b>جمعت ${score} نقطة</b></p>
+            <button id="nextBtn">المرحلة التالية</button>
+        `;
+        document.getElementById("nextBtn").onclick=nextLevel;
+    }else{
+        overlay.innerHTML=`
+            <h2>يا زلمة… البحر توسخ 😅</h2>
+            <p>جمعت <b>${score}</b> نقطة</p>
+            <button onclick="startLevel()">أعيد المرحلة</button>
+        `;
+    }
+}
+
+function nextLevel(){
+    currentLevel++;
+
+    if(currentLevel>3){
+        overlay.innerHTML=`
+            <h2>مبروووك! خلّصت كل شطوط العقبة 🏆</h2>
+            <p>مجموع نقاطك: <b>${score}</b></p>
+            <button onclick="restartAll()">العب من جديد</button>
+        `;
+        return;
+    }
+
+    startLevel();
+}
+
+function startLevel(){
+    score=0;
+    missed=0;
+    scoreEl.textContent=0;
+    missedEl.textContent=0;
+
+    levelTxt.textContent=currentLevel;
+    goal.textContent="الهدف: "+levels[currentLevel].target+" نقطة";
+
+    overlay.style.display="none";
+
+    game.className=levels[currentLevel].bg;
+
+    running=true;
+    resetPlayer();
+
+    setInterval(spawnTrash,levels[currentLevel].spawn);
+    requestAnimationFrame(update);
+}
+
+function restartAll(){
+    currentLevel=1;
+    startLevel();
+}
+
+document.addEventListener("keydown",e=>keys[e.key]=true);
+document.addEventListener("keyup",e=>keys[e.key]=false);
+
+leftBtn.onmousedown=()=>keys["ArrowLeft"]=true;
+leftBtn.onmouseup=()=>keys["ArrowLeft"]=false;
+
+rightBtn.onmousedown=()=>keys["ArrowRight"]=true;
+rightBtn.onmouseup=()=>keys["ArrowRight"]=false;
+
+document.getElementById("startBtn").onclick=startLevel;
+
+resetPlayer();
+</script>
+
+</body>
+</html>
